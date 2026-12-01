@@ -1,0 +1,25 @@
+version: 2.1
+
+jobs:
+  api-tests:
+    docker:
+      - image: cimg/node:26.13
+    steps:
+      - checkout
+      - run:
+          name: Install the Postman CLI
+          command: npm install -g --ignore-scripts postman-cli@1.95.0
+      - run:
+          name: Run the Postman collection
+          command: |
+            postman collection run ./Users.postman_collection.json \
+              --environment ./my-remote-api-testing.postman_environment.json \
+              --reporters cli,junit \
+              --reporter-junit-export results/junit.xml
+      - store_test_results:
+          path: results
+
+workflows:
+  api-testing:
+    jobs:
+      - api-tests
